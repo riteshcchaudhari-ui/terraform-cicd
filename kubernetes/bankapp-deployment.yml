@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: bankapp
-        image: samgurjar/bankapp:v1
+        image: samgurjar/bankapp:v2
         ports:
         - containerPort: 8080
         env:
