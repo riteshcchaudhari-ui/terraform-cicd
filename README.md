@@ -252,16 +252,11 @@ sudo apt-get install trivy -y
   ```bash
   kubectl config get-contexts
   ```
- ![image](https://github.com/user-attachments/assets/c9afca1f-b5a3-4685-ae24-cc206a3e3ef1)
-
   - <b>Add your cluster to argocd</b>
   ```bash
   argocd cluster add ritesh@bankapp.us-west-1.eksctl.io --name bankapp-eks-cluster
   ```
   > [!Tip]
-  > ritesh@bankapp.us-west-1.eksctl.io --> This should be your EKS Cluster Name.
-
- ![image](https://github.com/user-attachments/assets/1061fe66-17ec-47b7-9d2e-371f58d3fd90)
 
   - <b> Once your cluster is added to argocd, go to argocd console <mark>Settings --> Clusters</mark> and verify it</b>
  ![image](https://github.com/user-attachments/assets/6aebb871-4dea-4e09-955a-a4aa43b8f4ef)
@@ -278,7 +273,7 @@ sudo apt-get install trivy -y
 
 - Create BankApp-CI job
 ![image](https://github.com/user-attachments/assets/17467b79-3110-470a-87a2-2bbfe197551b)
-![image](https://github.com/user-attachments/assets/51d79ab0-e1f4-4c4d-a778-0c28119f5da9)
+
 
 - Create BankApp-CD job, same as CI job.
 #
@@ -293,10 +288,6 @@ chmod 777 /var/run/docker.sock
 ![image](https://github.com/user-attachments/assets/d5b08e06-6256-4f46-afdc-fc43a9e44562)
 
 > [!Important]
-> Make sure to click on the <mark>Auto-Create Namespace</mark> option while creating argocd application
-
-![image](https://github.com/user-attachments/assets/6a828910-41ba-4f0c-af05-19297321a41b)
-![image](https://github.com/user-attachments/assets/a3aa1d22-50ef-4eb1-97fe-9c3ffb504fc3)
 
 - <b>Congratulations, your application is deployed on AWS EKS Cluster</b>
 ![image](https://github.com/user-attachments/assets/03f3b69a-d6e0-42ad-992e-11124e7d0898)
