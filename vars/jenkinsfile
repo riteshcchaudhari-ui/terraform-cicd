@@ -1,0 +1,61 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'IMAGE_VERSION', defaultValue: 'latest', description: "Image tag")
+    }
+
+    stages {
+
+        stage("Code clone") {
+            steps {
+                git url: "https://github.com/riteshcchaudhari-ui/terraform-cicd.git",
+                    branch: "feat/terra-cicd"
+            }
+        }
+
+        stage("Trivy Filesystem Scan") {
+            steps {
+                sh 'mvn dependency:resolve'
+                sh 'trivy fs --offline-scan .'
+            }
+        }
+
+        stage("SonarQube Quality Analysis") {
+            steps {
+                script {
+                    scannerHome = tool 'Sonar'
+                }
+                withSonarQubeEnv('Sonar') {
+                    sh "${scannerHome}/bin/sonar-scanner " +
+                       "-Dsonar.projectName=bankapp " +
+                       "-Dsonar.projectKey=bankapp " +
+                       "-Dsonar.java.binaries=. -X"
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh "docker build -t bankapp:${params.IMAGE_VERSION} ."
+            }
+        }
+
+        stage("Code Push") {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: "dockerHub",
+                    usernameVariable: "dockerHubUser",
+                    passwordVariable: "dockerHubPass"
+                )]) {
+                    // ⚠️ SINGLE quotes — let the shell expand the env vars.
+                    // Double quotes make Groovy try to resolve ${dockerHubUser}
+                    // as a Groovy variable → MissingPropertyException.
+                    sh 'echo "$dockerHubPass" | docker login -u "$dockerHubUser" --password-stdin'
+                    sh "docker image tag bankapp:${params.IMAGE_VERSION} \"\$dockerHubUser\"/bankapp:${params.IMAGE_VERSION}"
+                    sh "docker push \"\$dockerHubUser\"/bankapp:${params.IMAGE_VERSION}"
+                }
+            }
+        }
+    }
+}

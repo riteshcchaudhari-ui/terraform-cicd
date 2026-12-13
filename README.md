@@ -184,36 +184,6 @@ sudo apt-get install trivy -y
   ```
   - <b>Username: admin</b>
   - <b> Now, go to <mark>User Info</mark> and update your argocd password
-#
-## Steps to add email notification
-- <b id="Mail">Go to your Jenkins Master EC2 instance and allow 465 port number for SMTPS</b>
-#
-- <b>Now, we need to generate an application password from our gmail account to authenticate with jenkins</b>
-  - <b>Open gmail and go to <mark>Manage your Google Account --> Security</mark></b>
-> [!Important]
-> Make sure 2 step verification must be on
-
-  ![image](https://github.com/user-attachments/assets/5ab9dc9d-dcce-4f9d-9908-01095f1253cb)
-
-  - <b>Search for <mark>App password</mark> and create a app password for jenkins</b>
-  ![image](https://github.com/user-attachments/assets/701752da-7703-4685-8f06-fe1f65dd1b9c)
-  ![image](https://github.com/user-attachments/assets/adc8d8c0-8be4-4319-9042-4115abb5c6fc)
-  
-#
-- <b> Once, app password is create and go back to jenkins <mark>Manage Jenkins --> Credentials</mark> to add username and password for email notification</b>
-![image](https://github.com/user-attachments/assets/2a42ec62-87c8-43c8-a034-7be0beb8824e)
-
-# 
-- <b> Go back to <mark>Manage Jenkins --> System</mark> and search for <mark>Extended E-mail Notification</mark></b>
-![image](https://github.com/user-attachments/assets/bac81e24-bb07-4659-a251-955966feded8)
-#
-- <b>Scroll down and search for <mark>E-mail Notification</mark> and setup email notification</b>
-> [!Important]
-> Enter your gmail password which we copied recently in password field <mark>E-mail Notification --> Advance</mark>
-
-![image](https://github.com/user-attachments/assets/14e254fc-1400-457e-b3f4-046404b66950)
-![image](https://github.com/user-attachments/assets/7be70b3a-b0dc-415c-838a-b1c6fd87c182)
-![image](https://github.com/user-attachments/assets/cffb6e1d-4838-483e-97e0-6851c204ab21)
 
 #
 - <b>Go to Jenkins and click on <mark> Manage Jenkins --> Plugins --> Available plugins</mark> install the below plugins:</b>
@@ -286,10 +256,10 @@ sudo apt-get install trivy -y
 
   - <b>Add your cluster to argocd</b>
   ```bash
-  argocd cluster add Madhup@bankapp.us-west-1.eksctl.io --name bankapp-eks-cluster
+  argocd cluster add ritesh@bankapp.us-west-1.eksctl.io --name bankapp-eks-cluster
   ```
   > [!Tip]
-  > Madhup@bankapp.us-west-1.eksctl.io --> This should be your EKS Cluster Name.
+  > ritesh@bankapp.us-west-1.eksctl.io --> This should be your EKS Cluster Name.
 
  ![image](https://github.com/user-attachments/assets/1061fe66-17ec-47b7-9d2e-371f58d3fd90)
 
@@ -335,9 +305,6 @@ chmod 777 /var/run/docker.sock
 ```bash
 <worker-public-ip>:30080
 ```
-- <b>Email Notification</b>
-![image](https://github.com/user-attachments/assets/407f94ed-bf67-441a-bd28-881b6b8739b2)
-
 #
 ## How to monitor EKS cluster, kubernetes components and workloads using prometheus and grafana via HELM (On Master machine)
 - <p id="Monitor">Install Helm Chart</p>
