@@ -20,7 +20,7 @@ resource "aws_lb_target_group" "app" {
     unhealthy_threshold = 3
   }
 
-  deregistration_delay = 30 
+  deregistration_delay = 30
 }
 
 resource "aws_lb_listener" "http" {
