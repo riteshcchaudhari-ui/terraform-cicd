@@ -1,0 +1,77 @@
+name: Deploy to ECS
+
+on:
+  workflow_call:
+    inputs:
+      env:
+        type: string
+        required: true
+      github_environment:
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.github_environment }}
+    concurrency: deploy-${{ inputs.env }}
+    env:
+      NAME: ritesh-node-app-${{ inputs.env }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Promote staging image to prod repo
+        if: inputs.env == 'prod'
+        run: |
+          REG=${{ steps.ecr.outputs.registry }}
+          docker pull $REG/ritesh-node-app-staging:${{ github.sha }}
+          docker tag $REG/ritesh-node-app-staging:${{ github.sha }} $REG/$NAME:${{ github.sha }}
+          docker push $REG/$NAME:${{ github.sha }}
+
+      - name: Deploy, verify, rollback
+        shell: bash
+        run: |
+          IMAGE=${{ steps.ecr.outputs.registry }}/$NAME:${{ github.sha }}
+
+          PREV=$(aws ecs describe-services --cluster $NAME --services $NAME \
+            --query 'services[0].taskDefinition' --output text)
+
+          aws ecs describe-task-definition --task-definition $NAME \
+            --query taskDefinition > td.json
+          jq --arg img "$IMAGE" '.containerDefinitions[0].image = $img
+            | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                  .compatibilities, .registeredAt, .registeredBy)' td.json > new.json
+
+          NEW=$(aws ecs register-task-definition --cli-input-json file://new.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          aws ecs update-service --cluster $NAME --service $NAME \
+            --task-definition $NEW > /dev/null
+
+          END=$((SECONDS + 300))
+          while [ $SECONDS -lt $END ]; do
+            read -r TD STATE <<< "$(aws ecs describe-services --cluster $NAME --services $NAME \
+              --query "services[0].deployments[?status=='PRIMARY'] | [0].[taskDefinition, rolloutState]" \
+              --output text)"
+            echo "task=$TD state=$STATE"
+            if [ "$TD" = "$NEW" ] && [ "$STATE" = "COMPLETED" ]; then
+              echo "Deploy successful"; exit 0
+            fi
+            if [ "$TD" != "$NEW" ] || [ "$STATE" = "FAILED" ]; then break; fi
+            sleep 15
+          done
+
+          echo "::error::Deploy failed, rolling back to $PREV"
+          aws ecs update-service --cluster $NAME --service $NAME \
+            --task-definition $PREV > /dev/null
+          aws ecs wait services-stable --cluster $NAME --services $NAME
+          exit 1
